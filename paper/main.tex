@@ -1,0 +1,397 @@
+\documentclass[11pt,reqno]{amsart}
+
+\pdfsuppressptexinfo=-1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+
+\usepackage[margin=1in,headheight=14pt,footskip=20pt,heightrounded]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,
+  pdftitle={A Zero-Dependency Lean 4 Formalization of Exponential Lower Bounds for DAG-Like Res(oplus) and Bounded-Top-Fan-In Bipolar Depth-3 Systems on Explicit Constant-Width Mod-3-Tseitin Expanders},
+  pdfauthor={Brian Daley},
+  pdfsubject={Logic in Computer Science (cs.LO); Computational Complexity (cs.CC)},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ResXor}{\mathrm{Res}(\oplus)}
+\newcommand{\PC}{\mathrm{PC}}
+\newcommand{\ModThree}{\mathrm{Mod}_3}
+\newcommand{\LD}{\mathrm{LD}(32,8)}
+\newcommand{\Bip}[1]{\Pi_3^\oplus(#1)\cup\Sigma_3^\oplus(#1)}
+\newcommand{\binomSum}{\operatorname{binomSum}}
+\newcommand{\wBinomSum}{\operatorname{weightedBinomSum}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Tr}{\operatorname{tr}_0}
+\newcommand{\us}{\_\penalty0\relax}
+\newcommand{\lid}[1]{\ifmmode\text{\ttfamily\footnotesize #1}\else{\ttfamily\footnotesize #1}\fi}
+\newcommand{\zzprod}{\mathbin{\text{\textcircled{\scriptsize z}}}}
+
+\begin{document}
+
+\title[Zero-Dependency Lean 4 Formalization of DAG \texorpdfstring{$\ResXor$}{Res(oplus)} Lower Bounds]{%
+A Zero-Dependency Lean 4 Formalization of Exponential Lower Bounds\texorpdfstring{\\}{ }%
+for DAG-Like \texorpdfstring{$\ResXor$}{Res(oplus)} and Bounded-Top-Fan-In Bipolar Depth-3 Systems\texorpdfstring{\\}{ }%
+on Explicit Constant-Width \texorpdfstring{$\ModThree$}{Mod3}-Tseitin Expanders}
+
+\author{Brian Daley}
+\address{Egra}
+\email{brian@egra.ai}
+\date{December 2, 2026}
+
+\begin{abstract}
+We present a self-contained, zero-dependency Lean~4.35.0 formalization (no Mathlib, no external imports, and no real or complex number libraries; 9,811 lines, 456 proved theorems, standard core axioms \lid{propext}, \lid{Classical.choice}, and \lid{Quot.sound} only) of unconditional exponential proof-size lower bounds on an explicit infinite family of constant-width, linear-size, unsatisfiable Boolean CNFs. Specifically, we construct an explicit infinite family of regular expanders $G_k$ on $N_k = (2^{40})^{k+1}$ vertices of constant degree $d = 2^{20} = 1{,}048{,}576$ via Reingold--Vadhan--Wigderson (2002) squaring and zig-zag composition seeded with the Cayley expander $\LD$ over $\F_{32} = \F_2[t]/(t^5+t^2+1)$, proved entirely in integer arithmetic using a direct $L^2$ operator-norm bound and exact integer Walsh--Hadamard Parseval identities. Extracting loop-free directed graphs $H_k$ with $262{,}140\,N_k \le m_E(k) \le 524{,}288\,N_k$ edges and forming their 1-hot $\ModThree$-Tseitin CNFs $\Phi_k$ on $n_k = 2\,m_E(k)$ Boolean variables, we formally prove in Lean~4 that for every $k \in \N$: (i) $\Phi_k$ is semantically unsatisfiable with clause width at most $2d = 2^{21}$ and at most $m_E(k) + N_k\cdot 3^{2^{20}}$ clauses; (ii) $\ResXor$ and $\Pi_3^\oplus(1)$ semantic refutations of $\Phi_k$ exist (semantic completeness / non-vacuity); (iii) every unrestricted DAG-like $\ResXor$ refutation $\pi$ of $\Phi_k$ satisfies $|\pi| \ge 2^{\lfloor N_k / 26215 \rfloor}$ (roughly $2^{n_k / 2^{35}}$ in Boolean variables); and (iv) every 2-premise semantic proof DAG $\pi$ of $\Phi_k$ whose lines lie in the bounded top-fan-in ($1 \le t \le 1000$) mixed bipolar depth-3 system $\Bip{t}$ (with arbitrary bottom fan-in) satisfies $|\pi|\cdot t \ge 2^{\lfloor N_k / 26215 \rfloor}$.
+
+We position this formal-verification artifact explicitly within the September--November~2026 proof-complexity literature: unrestricted DAG-like $\ResXor$ lower bounds and the common-multiplier method were established by Braun (\lid{arXiv:2609.23015}, with a Lean~4 formalization on $\mathrm{bitPHP}$) and extended to constant-width linear-PC-degree CNFs (including Grigoriev--BGIP $\ModThree$-Tseitin expanders) by Pang (\lid{arXiv:2610.00837}), while unbounded-fan-in semantic $\Sigma\Pi\Sigma$-PC lower bounds were proved by Alekseev, Gryaznov, Itsykson, Pitassi, Robere, and Tzameret (\lid{ECCC TR26-316}), subsuming constant-top-fan-in $\Bip{t}$ up to a $2^t$ factor. Our contribution is an end-to-end, zero-randomness, zero-Mathlib Lean~4 mechanization uniting pure-integer RVW expanders, $\F_4$ Grigoriev--BGIP pseudo-ideals, spanning-tree chord bases, and deterministic common-multiplier collapse on explicit constant-width CNFs. Unrestricted unbounded-top-fan-in depth-3 $\mathrm{AC}^0[2]$-Frege on CNFs and $\mathrm{P} \neq \mathrm{NP}$ remain open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Main Theorem, and Prior-Art Positioning}
+
+\subsection{Context and Motivation}
+Linear resolution over $\F_2$, denoted $\ResXor$ (also studied as $R(\mathrm{lin})$ over $\F_2$ by Raz and Tzameret~\cite{RazTzameret2008} and systematically investigated by Itsykson and Sokolov~\cite{ItsyksonSokolov2020}), extends classical resolution by allowing clauses to be arbitrary disjunctions of $\F_2$-affine equations $\langle a, x \rangle = b$. Whereas tree-like and various restricted DAG-like fragments of $\ResXor$ saw steady progress over the past decade, unconditional super-polynomial lower bounds for completely unrestricted DAG-like $\ResXor$ remained open until the breakthroughs of September--November~2026:
+\begin{itemize}
+  \item \textbf{Braun}~\cite{Braun2026} (\lid{arXiv:2609.23015}, September 2026) proved the first unconditional exponential size lower bound $\exp(\Omega(n/\log^2 n))$ for unrestricted DAG-like $\ResXor$ on the bit pigeonhole principle ($\mathrm{bitPHP}$), introducing the common-multiplier paradigm (with extension variables and chessboard-complex homology) and providing the first Lean~4 formalization of a general DAG-like $\ResXor$ lower bound.
+  \item \textbf{Pang}~\cite{Pang2026} (\lid{arXiv:2610.00837}, October 2026) introduced an extension-variable-free common-multiplier and multiplication-map rank framework showing that a linear Polynomial Calculus ($\PC$) degree lower bound over $\F_p$ on any constant-width CNF yields a $2^{\Omega(n)}$ size lower bound in $\mathrm{Res}(\PC_r/\F_p)$ (in particular $\ResXor$ for $p=2$). Combined with the linear $\PC/\F_2$ degree lower bound of Grigoriev~\cite{Grigoriev1998} and Buss--Grigoriev--Impagliazzo--Pitassi~\cite{BGIP2001} for $\ModThree$-Tseitin formulas on constant-degree expanders, Pang's theorem already implies $2^{\Omega(n)}$ size lower bounds for DAG-like $\ResXor$ on explicit constant-width, linear-size CNFs.
+  \item \textbf{Conneryd}~\cite{Conneryd2026} (\lid{arXiv:2610.40397}, October 2026) proved that random $k$-CNFs satisfy a $\PC$ degree lower bound of $n/2 - O(n/\sqrt{k})$ over every field together with a nearly matching upper bound $n/2 - (n \ln k)/(2k) + O(n/k)$; combining the lower bound with Pang's tradeoff yields an $\exp(\Omega(\sqrt{k}\log n))$ size lower bound for depth-2 $\mathrm{AC}^0[p]$-Frege on random $k$-CNFs (super-polynomial up to $k = O(\log n)$), while illuminating the $n/2$ barrier for stronger $\mathrm{AC}^0[p]$-Frege systems.
+  \item \textbf{Alekseev, Gryaznov, Itsykson, Pitassi, Robere, and Tzameret}~\cite{AGIPRT2026} (\lid{ECCC TR26-316}, November 2026) proved $2^{\Omega(n)}$ lower bounds for unbounded-fan-in semantic $\Sigma\Pi\Sigma$-PC over $\F_2$ (on $\mathrm{bitPHP}$, $\mathrm{FPHP}$, and random $3$-CNFs) as well as super-polynomial lower bounds for $\Sigma\Pi\Sigma\Pi$-PC and depth-$d$ $\mathrm{AC}^0[2]$-Frege on deep formulas.
+\end{itemize}
+
+Against this rapidly solidified landscape, the present paper makes a \emph{formal-verification and mechanized proof-complexity contribution}, rather than claiming a new separation of proof systems beyond~\cite{Braun2026,Pang2026,AGIPRT2026}. Specifically, we construct and verify in standalone, zero-import Lean~4.35.0 (\lid{lean/ResXorRVWMod3Tseitin.lean}) a complete, assumption-free, deterministic (zero-randomness) end-to-end proof of $2^{\Omega(n)}$ lower bounds on an explicit infinite family of constant-width, linear-size $\ModThree$-Tseitin CNFs. Every component---from finite-field arithmetic in $\F_{32}$, synthetic division root bounds, exact integer Walsh--Hadamard Parseval, Reingold--Vadhan--Wigderson (RVW)~\cite{RVW2002} zig-zag expanders, and constructive spanning-tree extraction, through Grigoriev--BGIP~\cite{Grigoriev1998,BGIP2001} $\F_4$ pseudo-ideals and spanning-tree chord bases, to extension-variable-free common-multiplier DAG collapse and semantic completeness of $\ResXor$---is mechanized from first principles using only Lean's built-in core library and standard axioms (\lid{propext}, \lid{Classical.choice}, \lid{Quot.sound}).
+
+\subsection{Main Mechanized Theorem and Explicit Constants}
+Throughout, let $d := 2^{20} = 1{,}048{,}576$ (\lid{dExp}) and $N_k := (2^{40})^{k+1}$ (\lid{rvwSize k}) for $k \in \N$. Our Lean formalization defines an explicit sequence of symmetric rotation-map graphs $G_k = \lid{rvwExpander k}$ on $N_k$ vertices of degree $d$, extracts loop-free directed graphs $H_k = \lid{rvwMod3Graph k}$ on $N_k$ vertices with $m_E(k)$ edges, and constructs their 1-hot Boolean $\ModThree$-Tseitin CNFs $\Phi_k = \lid{rvwMod3CNF k}$ on $n_k := 2\,m_E(k)$ Boolean variables (together with their identical linear-clause encodings $\Phi_k^{\mathrm{lin}} = \lid{rvwMod3LinCNF k}$).
+
+\begin{theorem}[Main Mechanized Theorem; \lid{resXor\us and\us bipolar\us rvw\us mod3\us tseitin\us main}]\label{thm:main}
+For every $k \in \N$, the explicit construction $(G_k, H_k, \Phi_k, \Phi_k^{\mathrm{lin}})$ satisfies all five of the following statements unconditionally:
+\begin{enumerate}
+  \item \textbf{Explicit infinite constant-degree expander family:} $N_k < N_{k+1}$ and the normalized adjacency operator of $G_k$ satisfies $\lambda(G_k) \le 1/2$, mechanized in integer form as $4\,\|A_{G_k} f\|_2^2 \le d^2\,\|f\|_2^2$ for all zero-sum $f \colon \mathrm{Fin}\,N_k \to \Z$ (\lid{rvwExpander\us L2NormBound}).
+  \item \textbf{Unsatisfiable constant-width linear-size CNF family:}
+  \begin{itemize}
+    \item $\Phi_k$ is semantically unsatisfiable (\lid{rvwMod3CNF\us unsat});
+    \item every clause $C \in \Phi_k$ has width $|C| \le 2d = 2^{21} = 2{,}097{,}152$ (\lid{rvwMod3CNF\us const\us width});
+    \item the edge count satisfies $262{,}140\,N_k \le m_E(k) \le 524{,}288\,N_k$, ruling out self-loop degeneracy and fixing $n_k = 2\,m_E(k) = \Theta(N_k)$ (\lid{rvwMod3CNF\us linear\us vars});
+    \item the clause count satisfies $|\Phi_k| \le m_E(k) + N_k\cdot 3^{2^{20}} = O(N_k) = O(n_k)$ (\lid{rvwMod3CNF\us linear\us size}).
+  \end{itemize}
+  \item \textbf{Semantic completeness (non-vacuity):} Both the type $\lid{DagResXor}\,\Phi_k^{\mathrm{lin}}$ of DAG-like $\ResXor$ refutations (\lid{rvwMod3LinCNF\us nonempty\us refutation}) and the corresponding type of $\Pi_3^\oplus(1)$ semantic proof DAGs (\lid{rvwMod3CNF\us nonempty\us bipolar\us refutation}) are inhabited.
+  \item \textbf{Unrestricted DAG-like $\ResXor$ lower bound:} Every refutation $\pi \in \lid{DagResXor}\,\Phi_k^{\mathrm{lin}}$ (with arbitrary DAG reuse, depth, forgetting, clause width, semantic weakening, and resolution on arbitrary $\F_2$-linear forms) satisfies
+  \begin{equation}\label{eq:res-xor-lb}
+    |\pi| \;\ge\; 2^{\lfloor N_k / 26215 \rfloor} \;=\; 2^{\Omega(n_k)}
+  \end{equation}
+  (Lean theorem \lid{unconditional\us general\us dag\us res\us xor\us exponential\us lower\us bound\us all\us k}).
+  \item \textbf{Bounded-top-fan-in mixed bipolar depth-3 semantic lower bound:} For every integer $1 \le t \le 1000$, every 2-premise semantic proof DAG $\pi$ refuting $\Phi_k$ whose lines are arbitrary mixtures of $\Pi_3^\oplus(t)$ (conjunctions of at most $t$ unbounded-width linear clauses) and $\Sigma_3^\oplus(t)$ (disjunctions of at most $t$ unbounded-width linear conjunctions) satisfies
+  \begin{equation}\label{eq:bipolar-lb}
+    |\pi|\cdot t \;\ge\; 2^{\lfloor N_k / 26215 \rfloor}
+  \end{equation}
+  (Lean theorem \lid{explicit\us constant\us width\us linear\us cnf\us bipolar\us depth3\us base2\us exponential\us all\us k}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Transparency on Constants and Asymptotic Regime]\label{rem:constants}
+We emphasize the exact concrete constants in Theorem~\ref{thm:main} rather than hiding them inside $O(\cdot)$ notation:
+\begin{itemize}
+  \item \textbf{Variables vs.\ exponent:} Since $n_k = 2\,m_E(k) \le 2^{20}\,N_k$, we have $N_k / 26215 \ge n_k / (2^{20}\cdot 26215) \approx n_k / 2^{34.68}$, so~\eqref{eq:res-xor-lb} is roughly $|\pi| \ge 2^{n_k / 2^{35}}$ in terms of the number of Boolean variables.
+  \item \textbf{Formula size:} The clause width bound $2^{21}$ and per-vertex clause bound $3^{2^{20}} \approx 10^{500,300}$ are strictly constant independent of $k$, so $\Phi_k$ is genuinely a constant-width, linear-size asymptotic family, though no individual $\Phi_k$ can be written down explicitly on disk (even $k=0$ has $N_0 = 2^{40} \approx 1.1\times 10^{12}$ vertices). Nevertheless, the theorem is already non-trivial at $k=0$: the proved size lower bound $2^{\lfloor 2^{40}/26215 \rfloor} = 2^{41,942,080}$ exceeds the formula size upper bound $m_E(0) + N_0\cdot 3^{2^{20}} \le 2^{1,661,995}$ by a factor exceeding $2^{4\times 10^7}$.
+  \item \textbf{Relation to $\Sigma\Pi\Sigma$-PC and the $d > 48t$ structural barrier:} Every linear clause $C = \bigvee_r (\ell_r = b_r)$ satisfies $\mathbf{1}_C = 1 + R_C$ where $R_C = \prod_r (1 + \ell_r + b_r)$ is a single $\Pi\Sigma$ product. Hence every $\Pi_3^\oplus(t)$ line has falsifying polynomial $1 + \prod_{j=1}^t (1 + R_{C_j}) = \sum_{\emptyset \neq S \subseteq [t]} \prod_{j\in S} R_{C_j}$ (a $\Sigma_{\le 2^t - 1}\Pi\Sigma$ circuit), and dually every $\Sigma_3^\oplus(t)$ line has falsifying polynomial $\prod_{j=1}^t (1 + T_{A_j})$ (a $\Sigma_{\le 2^t}\Pi\Sigma$ circuit). Consequently, for constant $t \le 1000$, $\Bip{t}$ embeds into semantic $\Sigma\Pi\Sigma$-PC~\cite{AGIPRT2026} with a constant $2^t$ blowup. Our direct deterministic analysis loses only a linear factor $t$ instead of $2^t$ and applies to explicit constant-width linear-size CNFs, but intrinsically requires $d > 48t$ (Section~\ref{sec:assembly}), so it cannot handle super-constant $t = \omega(1)$ on constant-degree expanders. Unrestricted unbounded-top-fan-in depth-3 $\mathrm{AC}^0[2]$-Frege on CNFs and $\mathrm{P}\neq\mathrm{NP}$ remain completely open.
+\end{itemize}
+\end{remark}
+
+\section{Formalized Proof Systems and Semantic Completeness}\label{sec:systems}
+
+\subsection{General DAG-Like \texorpdfstring{$\ResXor$}{Res(oplus)} and Semantic Proof DAGs}
+For $n \in \N$, we represent $\{0,1\}^n$ as \lid{BitVecN n := Fin n -> Bool}. A linear equation $e \in \lid{LinEq n}$ consists of a coefficient vector $a \in \{0,1\}^n$ and a bit $b \in \{0,1\}$, with $\lid{evalLinEq}\,e\,x = (\langle a, x\rangle_2 = b)$. A linear clause $C \in \lid{LinClause n} := \lid{List (LinEq n)}$ evaluates to $\bigvee_{e\in C} \lid{evalLinEq}\,e\,x$, with the empty clause $[]$ identically false.
+
+\begin{definition}[\lid{DagStep} and \lid{DagResXor}]\label{def:dagres}
+A proof $\pi \in \lid{DagResXor}\,\Phi$ of $\Phi \subseteq \lid{LinClause n}$ is a nonempty list of linear clauses $C_0,\dots,C_{S-1}$ such that $C_{S-1} = []$ and every index $k < S$ is justified by one of three rules:
+\begin{enumerate}
+  \item \lid{axiomStep}: $C_k \in \Phi$;
+  \item \lid{weakenStep}: some $j < k$ satisfies $\forall x,\; C_j(x)=1 \Rightarrow C_k(x)=1$ (arbitrary semantic weakening);
+  \item \lid{resolveStep}: some linear equation $\ell \in \lid{LinEq n}$ and $i,j < k$ satisfy
+  \[
+    \forall x,\; \big(C_k(x)=0 \wedge \ell(x)=0 \Rightarrow C_i(x)=0\big)
+    \quad\text{and}\quad
+    \forall x,\; \big(C_k(x)=0 \wedge \ell(x)=1 \Rightarrow C_j(x)=0\big).
+  \]
+\end{enumerate}
+The proof size is $|\pi| := S = \pi.\lid{lines.length}$.
+\end{definition}
+
+Note that \lid{DagResXor} imposes zero restrictions on proof depth, clause width, linear-subspace rank, regularity, or forgetting, and strictly subsumes both standard syntactic $\ResXor$~\cite{ItsyksonSokolov2020} and Raz--Tzameret's $R(\mathrm{lin})$ over $\F_2$~\cite{RazTzameret2008} (in particular, the linear-combination rule $A \vee (f=0),\; B \vee (g=0) \vdash A \vee B \vee (f+g=0)$ is a single instance of \lid{resolveStep} on pivot $\ell = (f=0)$).
+
+More generally, \lid{SemanticDagProof} over a polynomial axiom list $\Phi \subseteq \lid{PolyF2 n}$ consists of a nonempty sequence of arbitrary Boolean functions $F_0,\dots,F_{S-1} \colon \{0,1\}^n \to \{0,1\}$ with $F_{S-1} \equiv 0$, where each $F_k$ is either semantically implied by some $f \in \Phi$ ($F_k(x)=0 \Rightarrow f(x)=1$, since $\PC$ axioms represent falsifying polynomials) or by two earlier lines $i,j < k$ ($F_i(x)=1 \wedge F_j(x)=1 \Rightarrow F_k(x)=1$). A line $L \in \lid{BipolarDepth3Line n}$ is either:
+\begin{itemize}
+  \item $\lid{cnfXor}\,[C_1,\dots,C_r]$ ($\Pi_3^\oplus$), evaluating to $\bigwedge_{j=1}^r C_j(x)$ with $\lid{topFanIn} = r$, or
+  \item $\lid{dnfXor}\,[A_1,\dots,A_r]$ ($\Sigma_3^\oplus$), evaluating to $\bigvee_{j=1}^r A_j(x)$ where each $A_j \in \lid{LinConj n}$ is a conjunction of arbitrarily many linear equations, with $\lid{topFanIn} = r$.
+\end{itemize}
+Each Boolean clause $B \in \lid{BoolClause n}$ translates via \lid{boolClauseToLinClause} to an equivalent linear clause (\lid{evalLinClause\us boolClauseToLinClause}). Consequently, every refutation $\pi$ of the translated linear CNF in \lid{DagResXor} maps via \lid{dagResXor\us to\us semanticDagProof} to a same-size semantic proof DAG of \lid{cnfPolys} $\Phi$ whose lines are $\lid{cnfXor}\,[C_k]$ with $\lid{topFanIn} = 1$.
+
+\subsection{Semantic Completeness and Non-Vacuity}
+To formally rule out any vacuity in universally quantified statements $\forall \pi \in \lid{DagResXor}\,\Phi$, we mechanize semantic completeness of \lid{DagResXor}.
+
+\begin{proposition}[\lid{exists\us dagResXor\us of\us unsat}]\label{prop:complete}
+Every semantically unsatisfiable $\Phi \subseteq \lid{LinClause n}$ admits a valid proof $\pi \in \lid{DagResXor}\,\Phi$. In particular, $\lid{Nonempty (DagResXor (rvwMod3LinCNF k))}$ holds for every $k \in \N$.
+\end{proposition}
+\begin{proof}[Proof outline]
+For $a \in \{0,1\}^n$ and $0 \le d \le n$, define $\lid{prefixClause}\,a\,d := \bigvee_{i < d} (x_i = \neg a_i)$, so $\lid{prefixClause}\,a\,d$ is falsified at $x$ if and only if $x_i = a_i$ for all $i < d$ (\lid{evalLinClause\us prefixClause\us false\us iff}). By downward induction on $r = n - d$: at $d = n$, unsatisfiability provides some $C \in \Phi$ with $C(a) = 0$, which semantically entails $\lid{prefixClause}\,a\,n$ (\lid{dagDeriv\us weaken\us axiom}); for $d < n$, concatenating derivations of $\lid{prefixClause}\,(a[d:=0])\,(d+1)$ and $\lid{prefixClause}\,(a[d:=1])\,(d+1)$ and resolving on pivot $x_d = 1$ yields a derivation of $\lid{prefixClause}\,a\,d$ (\lid{dagDeriv\us resolve}). At $d = 0$, $\lid{prefixClause}\,0\,0 = []$.
+\end{proof}
+
+\section{Deterministic Common-Multiplier Collapse and Affine Binomial Rank}\label{sec:collapse}
+
+\subsection{Multilinear \texorpdfstring{$\F_2$}{F2} Ring and Polynomial Calculus}
+We represent $\F_2[x_1,\dots,x_n]/\langle x_i^2 - x_i \rangle$ as \lid{PolyF2 n := BitVecN n -> Bool} (monomial coefficient indicators), with degree $\deg(p) \le D$ iff every nonzero monomial mask has Hamming weight at most $D$. Exact Boolean evaluation and M\"obius inversion (\lid{polyEval\us polyMobius}, \lid{polyMobius\us polyEval}) define $\lid{falsPoly}\,F$ and $\lid{truePoly}\,F$ satisfying $(\lid{falsPoly}\,F)(x) = \neg F(x)$ and $(\lid{truePoly}\,F)(x) = F(x)$. The inductive predicate $\lid{PCDeriv}\,\Phi\,D\,p$ closes $\{0\} \cup \{f \in \Phi : \deg f \le D\}$ under addition and single-variable multiplication $x_i \cdot p \pmod{x_i^2 - x_i}$ whenever $\deg(x_i \cdot p) \le D$.
+
+\subsection{Zero-Extension Common-Multiplier DAG Collapse}
+Following the common-multiplier paradigm of Braun~\cite{Braun2026} and the extension-variable-free formulation of Pang~\cite{Pang2026}, we prove an exact three-term identity in $\F_2[x]/\langle x_i^2 - x_i \rangle$ (\lid{common\us multiplier\us step\us identity}):
+\begin{equation}\label{eq:three-term}
+  M P_c \;=\; P_c\cdot (M P_a) \;+\; \big(P_c(1 + P_a)\big)\cdot (M P_b) \;+\; M P_c (1 + P_a)(1 + P_b).
+\end{equation}
+
+\begin{theorem}[Common-Multiplier DAG Collapse]\label{thm:collapse}
+Let $\Phi \subseteq \lid{PolyF2 n}$ have axiom degree $\le w$, and let $D_M, \delta, D \in \N$ satisfy $D_M + 3\delta \le D$ and $D_M + \delta + w \le D$. Suppose $\pi \in \lid{SemanticDagProof}\,\Phi$ has lines $F_0,\dots,F_{S-1}$ and low-degree proxies $P_k$ ($\deg P_k \le \delta$) with errors $E_k := P_k + \lid{falsPoly}\,F_k$.
+\begin{enumerate}
+  \item (\lid{common\us multiplier\us dag\us collapse}) If $M \in \lid{PolyF2 n}$ has $\deg M \le D_M$ and annihilates every error ($M E_k = 0$ for all $k$), then $\lid{PCDeriv}\,\Phi\,D\,M$ holds.
+  \item (\lid{common\us multiplier\us size\us lower\us bound}) If $U \subseteq \lid{PolyF2 n}$ has $\deg u \le D_M$ for all $u \in U$, is $\F_2$-linearly independent modulo $\lid{PCDeriv}\,\Phi\,D$ (\lid{PolyLinIndepMod}), and for each $k$ a list $B_k$ spans $\{u E_k : u \in U\}$, then $|U| \le \sum_{k=0}^{S-1} |B_k|$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof outline]
+For~(1), induction on $k$ proves $\lid{PCDeriv}\,\Phi\,D\,(M P_k)$ without degree drift across arbitrary DAG depth: at an axiom step ($F_k=0 \Rightarrow f=1$), $M P_k = (M P_k)\cdot f$ has degree $\le D_M + \delta + w \le D$; at an inference step ($F_i \wedge F_j \Rightarrow F_k$), the final term $M P_k(1+P_i)(1+P_j)$ in~\eqref{eq:three-term} vanishes identically because $M P_r = M\,\lid{falsPoly}\,F_r$, while multiplying $M P_i$ (degree $\le D_M+\delta$) by $P_k$ (degree $\le \delta$) and $M P_j$ by $P_k(1+P_i)$ (degree $\le 2\delta$) stays within degree $D_M + 3\delta \le D$; at the final line $F_{S-1}\equiv 0$, $M P_{S-1} = M$. For~(2), if $\sum_k |B_k| < |U|$, pure-$\N$ pigeonhole (\lid{pigeonhole\us nat\us lt}) on the $2^{|U|}$ linear combinations of $U$ packed into $2^{\sum_k |B_k|}$ basis coordinates (\lid{packPow2}) yields a nonzero $M \in \mathrm{span}(U)$ annihilating every $E_k$, contradicting \lid{PolyLinIndepMod}.
+\end{proof}
+
+\subsection{Affine-Codimension Rank and Bipolar Proxies}
+Write $\binomSum(m, D) := \sum_{j=0}^D \binom{m}{j}$. Every $\F_2$-subspace $I \subseteq \{0,1\}^n$ admits a pivot-column mask $P$ with $|I| = 2^{|P|}$ and a triangular basis (\lid{subspace\us pivot\us columns}, \lid{subspace\us pivot\us basis}).
+
+\begin{lemma}[Affine Binomial Rank and Deterministic Proxies]\label{lem:rank}
+\begin{enumerate}
+  \item For any linear clause $C \in \lid{LinClause n}$ whose coefficient span has size at least $2^r$, the multiplication map $p \mapsto p\cdot \lid{falsPoly}\,C$ on $\{p : \deg p \le D_M\}$ has image spanned by at most $\binomSum(n - r, D_M)$ polynomials (\lid{mul\us affine\us codim\us span\us binom}).
+  \item For any $L \in \lid{BipolarDepth3Line n}$ with $\lid{topFanIn}\,L \le t$ and any $\delta, D_M \in \N$, dropping all component clauses/conjunctions of codimension $> \delta$ yields a \emph{deterministic} proxy $P$ of degree $\le t\delta$ whose error $E = P + \lid{falsPoly}\,L$ has multiplication-map rank at most $t\cdot \binomSum(n - (\delta+1), D_M)$ on degree-$\le D_M$ polynomials.
+  \item Consequently, whenever $\Phi$ is a $w$-CNF, $D_M + 3t\delta \le D$, $D_M + t\delta + w \le D$, and $U$ (degree $\le D_M$) is linearly independent modulo $\lid{PCDeriv}\,(\lid{cnfPolys}\,\Phi)\,D$, every semantic DAG refutation $\pi$ of $\Phi$ with lines in $\Bip{t}$ satisfies (\lid{bipolar\us depth3\us bounded\us topfanin\us rank\us bound})
+  \begin{equation}\label{eq:bipolar-rank-bound}
+    |U| \;\le\; |\pi|\cdot t \cdot \binomSum\big(n - (\delta + 1),\, D_M\big).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof outline]
+For~(1), if $C$ is falsified at some $x_0$, each pivot variable $x_i$ ($i \in P$, $|P| \ge r$) equals a degree-$\le 1$ affine function of the $n - |P| \le n - r$ non-pivot variables on $\{x : C(x)=0\}$, reducing any monomial of degree $\le D_M$ modulo $\lid{falsPoly}\,C$ to a linear combination of non-pivot monomials of degree $\le D_M$. For~(2), each kept low-codimension component has degree $\le \delta$ (\lid{linClause\us falsPoly\us degLe\us rank}, \lid{linConj\us truePoly\us degLe\us rank}), so their product has degree $\le t\delta$, while the error support is covered by the union of at most $t$ dropped high-codimension affine subspaces (\lid{mul\us span\us of\us union\us cover}). Item~(3) applies Theorem~\ref{thm:collapse}(2).
+\end{proof}
+
+\section{\texorpdfstring{$\ModThree$}{Mod3}-Tseitin CNFs, \texorpdfstring{$\F_4$}{F4} Pseudo-Ideals, and Spanning-Tree Chord Bases}\label{sec:mod3}
+
+Let $G = (V, E, \mathrm{src}, \mathrm{dst}, \chi)$ be a loop-free directed graph (\lid{Mod3DirGraph nV mE}) with $\mathrm{src}(e) \neq \mathrm{dst}(e)$ and vertex charges $\chi \colon V \to \F_3$. Its 1-hot Boolean encoding \lid{mod3TseitinCNF G} on $n = 2 m_E$ variables $(a_e, b_e)_{e\in E}$ consists of:
+\begin{itemize}
+  \item $m_E$ width-$2$ exclusion clauses $\neg a_e \vee \neg b_e$, restricting $(a_e, b_e) \in \{(0,0), (1,0), (0,1)\} \cong \F_3$;
+  \item for each $v \in V$ and each assignment $r_0 \in \F_3^E$ supported on edges incident to $v$ with $\langle \partial v, r_0 \rangle_{\F_3} \neq \chi(v)$, a clause of width $\le 2\deg(v)$ forbidding $r_0$.
+\end{itemize}
+By the mod-$3$ handshaking identity $\sum_{v\in V} \langle \partial v, z \rangle_{\F_3} = 0$, whenever $\sum_{v\in V}\chi(v) \neq 0 \pmod{3}$, the CNF \lid{mod3TseitinCNF G} is semantically unsatisfiable (\lid{mod3TseitinCNF\us unsat}). If $\max_v \deg(v) \le d$ ($d \ge 1$), every clause has width $\le 2d$ (\lid{mod3TseitinCNF\us width\us le}) and the clause count is at most $m_E + n_V \cdot 3^d$ (\lid{mod3TseitinCNF\us size\us linear}, via \lid{countExp3\us supported}).
+
+Following Grigoriev~\cite{Grigoriev1998} and Buss--Grigoriev--Impagliazzo--Pitassi~\cite{BGIP2001}, we embed $\lid{PolyF2}\,(2 m_E)$ into the 3-ary Fourier algebra $\F_4[z_e : e\in E]/\langle z_e^3 - 1 \rangle$ via \lid{embedF2ToF4}, using $\F_4 = \{0, 1, \omega, \omega^2\}$ in characteristic $2$, where $a_e = 1 + \omega^2 z_e + \omega z_e^2$ and $b_e = 1 + \omega z_e + \omega^2 z_e^2$ on $\{1, \omega, \omega^2\}$ (\lid{embedF2ToF4\us mulVar\us edgeA} and \lid{embedF2ToF4\us mulVar\us edgeB}). Each Boolean polynomial of degree $\le D$ maps to an $\F_4$-Fourier spectrum supported on exponents $\alpha \in \F_3^E$ of Hamming weight $|\alpha| \le D$ (\lid{embedF2ToF4\us weightLe}).
+
+Say $G$ is a $(K, B)$-\emph{boundary expander} (\lid{BoundaryExpander G K B}) if every vertex set $S \subseteq V$ with $K < |S| \le 2K$ has cut size $|\partial S| > B$. Whenever $G$ is connected, $1 \le K$, $2K < n_V$, $\max_v \deg(v) \le D$, and $G$ is a $(K, 2(D+1))$-boundary expander, we construct the $\F_4$-linear pseudo-ideal functional $\lid{mod3PseudoL}\,G\,K\,D\,\gamma$ and prove by structural induction (\lid{mod3\us tseitin\us pc\us deriv\us vanishes}) that it vanishes identically on every $p$ derivable in $\lid{PCDeriv}\,(\lid{cnfPolys}\,(\lid{mod3TseitinCNF G}))\,D$ and every $|\gamma| \le D$.
+
+Now let $T \subseteq E$ be a spanning tree (\lid{SubgraphConnected G T}) with $m_c$ chord edges $E \setminus T$, and let $U$ be the list of all multilinear monomials of degree $\le D_M$ picking at most one variable from $\{a_e, b_e\}$ on each chord $e \notin T$. Then:
+\begin{enumerate}
+  \item $|U| = \wBinomSum(m_c, D_M) := \sum_{j=0}^{D_M} \binom{m_c}{j} 2^j$;
+  \item $U$ is $\F_2$-linearly independent modulo degree-$D$ PC derivations from $\lid{mod3TseitinCNF G}$ (\lid{mod3\us tseitin\us chord\us linIndepMod}), because any nonzero $p \in \mathrm{span}(U)$ has a minimal-weight monomial giving a nonzero chord-supported Fourier coefficient $\alpha^*$ ($|\alpha^*| \le D_M \le D$), and connectedness of $T$ forces the pseudo-ideal value at $\alpha^*$ to equal $(\lid{embedF2ToF4}\,p)(\alpha^*) \neq 0$;
+  \item Pure-$\N$ binomial absorption (\lid{natBinom\us mul\us pow2\us ge\us natBinom\us sub}, \lid{binomSum\us le\us weightedBinomSum}) yields for all $D_M \le m_c$:
+  \begin{equation}\label{eq:chord-dom}
+    \binomSum(2 m_c - D_M,\, D_M) \;\le\; \wBinomSum(m_c, D_M) \;=\; |U|.
+  \end{equation}
+\end{enumerate}
+Combining~\eqref{eq:bipolar-rank-bound}, \eqref{eq:chord-dom}, and pure-$\N$ binomial ratio telescoping (\lid{binomSum\us exp\us ratio\us sub\us k}: $(A + D_M)^g \cdot \binomSum(A - g, D_M) \le A^g \cdot \binomSum(A, D_M)$ for $D_M + g \le A$) yields theorem \lid{mod3\us tseitin\us bipolar\us depth3\us exponential\us zero\us gap}:
+\begin{equation}\label{eq:zero-gap}
+  (2 m_c)^{\mathrm{gap}} \;\le\; |\pi|\cdot t\cdot (2 m_c - D_M)^{\mathrm{gap}},
+  \qquad \mathrm{gap} := (2 m_c - D_M) - \big(2 m_E - (\delta + 1)\big).
+\end{equation}
+
+\section{Pure-Integer Reingold--Vadhan--Wigderson Expanders in Lean~4}\label{sec:rvw}
+
+To discharge the boundary-expansion and spanning-tree hypotheses of~\eqref{eq:zero-gap} with zero external dependencies and zero real analysis, we formalize Reingold--Vadhan--Wigderson (RVW) zig-zag expanders~\cite{RVW2002} entirely over $\Z$.
+
+\subsection{Rotation Maps and Pure-Integer Zig-Zag Composition}
+A $d$-regular symmetric graph on $N$ vertices is represented as \lid{RotGraph N d}, holding an involution $\mathrm{rot} \colon \mathrm{Fin}\,N \times \mathrm{Fin}\,d \to \mathrm{Fin}\,N \times \mathrm{Fin}\,d$. For $f \colon \mathrm{Fin}\,N \to \Z$, let $(A_G f)(u) := \sum_{e < d} f((\mathrm{rot}(u,e))_1)$ and $\|f\|_2^2 := \sum_{u < N} f(u)^2$. We define the integer spectral predicate
+\[
+  \lid{L2NormBound}\,G\,p\,q \quad:\Longleftrightarrow\quad
+  \forall f \colon \mathrm{Fin}\,N \to \Z,\;\; \sum_{u < N} f(u) = 0 \;\Longrightarrow\;
+  q^2\,\|A_G f\|_2^2 \le (p\,d)^2\,\|f\|_2^2,
+\]
+encoding $\lambda(G) \le p/q$ without divisions or square roots.
+
+\begin{theorem}[Pure-Integer Squaring and Zig-Zag Bounds]\label{thm:zigzag}
+\begin{enumerate}
+  \item (\lid{L2NormBound\us square}) For any $G \in \lid{RotGraph}\,N\,d$ and $p, q \in \N$,
+  \[
+    \lid{L2NormBound}\,G\,p\,q \;\Longrightarrow\; \lid{L2NormBound}\,(G^2)\,(p^2)\,(q^2).
+  \]
+  \item (\lid{L2NormBound\us zigzag}) For any $G \in \lid{RotGraph}\,N\,D_1$ and $H \in \lid{RotGraph}\,D_1\,D_2$ ($D_1, D_2 > 0$),
+  \[
+    \lid{L2NormBound}\,G\,1\,4 \;\wedge\; \lid{L2NormBound}\,H\,1\,4
+    \;\Longrightarrow\;
+    \lid{L2NormBound}\,(G \zzprod H)\,1\,2.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof outline]
+Rather than invoking the real Spectral Theorem, we directly bound $\|A_{G\zzprod H} f\|_2^2 = \|\tilde B \tilde A \tilde B f\|_2^2$ in $\Z$. Scaling by $D_1$ avoids rational averages: decompose $F := D_1 f = F_{\parallel} + F_{\perp}$, where $F_{\parallel}(u,i) := \sum_{j<D_1} f(u,j)$ is constant on every cloud and $F_{\perp} := D_1 f - F_{\parallel}$ has zero cloud-sums and is orthogonal to $F_{\parallel}$. Because $\tilde B$ acts as $D_2$ on $F_{\parallel}$ and contracts $F_{\perp}$ by $\lambda(H) \le 1/4$, while $\tilde A$ is an isometric permutation on $\Z^{N D_1}$ that preserves $L^2$-norms and contracts the cloud-averaged projection $\tilde B \tilde A F_{\parallel}$ by $\lambda(G) \le 1/4$, applying $\|u + v\|_2^2 \le 2\|u\|_2^2 + 2\|v\|_2^2$ yields $16\,\|\tilde B \tilde A \tilde B f\|_2^2 \le 3 D_2^4\,\|f\|_2^2 \le 4 D_2^4\,\|f\|_2^2$, i.e., $\lid{L2NormBound}\,(G\zzprod H)\,1\,2$.
+\end{proof}
+
+\subsection{Explicit Base Expander \texorpdfstring{$\LD$}{LD(32,8)} over \texorpdfstring{$\F_{32}$}{F32} and Infinite Family \texorpdfstring{$G_k$}{Gk}}
+We construct the finite field $\F_{32} = \F_2[t]/(t^5 + t^2 + 1)$ directly on \lid{BitVecN 5}, proving field axioms (\lid{f32Mul\us comm}, \lid{f32Mul\us assoc}, \lid{f32\us exists\us inv}, \lid{f32Mul\us eq\us zero\us iff}), an explicit linear character dual $\mathrm{dual}(w) = (w_0, w_1 \oplus w_4, w_3, w_2, w_1)$ satisfying $\langle w, y\rangle_2 = \Tr(\mathrm{dual}(w)\cdot y)$ (\lid{f32Dual\us spec}), exact character orthogonality $\sum_{a\in\F_{32}} (-1)^{\Tr(ac)} = 32\cdot [c=0]$ (\lid{f32Trace0\us ortho}), and synthetic division (\lid{divLinearF32\us spec}) yielding the degree-$\le d$ root bound (\lid{evalPolyF32\us roots\us le}).
+
+Following~\cite{AGHP1992,AlonRoichman1994,RVW2002}, we define the Cayley graph $\LD = \lid{ld32Graph} \in \lid{RotGraph}\,(2^{40})\,(2^{10})$ on $\F_{32}^8 \cong \{0,1\}^{40}$ with involution generators $(a, b) \in \F_{32}^2 \mapsto (a, ab, ab^2, \dots, ab^7) \in \F_{32}^8$ (denoted $\mathrm{LD}_{32,7}$ in~\cite[\S 5.2]{RVW2002}, where $7$ is the polynomial degree and the eight coordinates are $a b^0, \dots, a b^7$). Using an order-preserving MSB-first binary bijection $\lid{vecToFin}/\lid{finToVec} \colon \{0,1\}^n \leftrightarrow \mathrm{Fin}\,(2^n)$ matching \lid{allBitVecs n} (\lid{finRange\us map\us finToVec}) and the exact integer Walsh--Hadamard Parseval identity $\sum_\chi \widehat{F}(\chi)^2 = 2^n \sum_x F(x)^2$ (\lid{walsh\us parseval}), every nonzero character $\chi \in \{0,1\}^{40}\setminus\{0\}$ yields a nonzero degree-$\le 7$ polynomial $P_\chi \in \F_{32}[X]$ with eigenvalue $\mu(\chi) = 32\cdot |\{b \in \F_{32} : P_\chi(b)=0\}| \le 7\cdot 32 = 224 < 256 = 2^{10}/4$. Thus \lid{ld32Graph\us L2NormBound} proves $\lid{L2NormBound}\,\LD\,1\,4$.
+
+We then define $G_0 := \LD^2$ and $G_{k+1} := G_k^2 \zzprod \LD$ on $N_k = (2^{40})^{k+1}$ vertices of constant degree $d = 2^{20}$ (\lid{rvwExpander}). Induction via Theorem~\ref{thm:zigzag} immediately gives $\lid{L2NormBound}\,G_k\,1\,2$ for all $k \in \N$ (\lid{rvwExpander\us L2NormBound}).
+
+\subsection{Loop-Free Extraction, Cut Bounds, and Constructive Spanning Trees}
+Given any $G \in \lid{RotGraph}\,N\,d$, \lid{rotGraphToMod3 G} retains every half-edge $(u, e)$ with $u < (\mathrm{rot}(u,e))_1$ as a directed edge $u \to (\mathrm{rot}(u,e))_1$ (eliminating all self-loops while keeping all non-loop multiedges) and sets vertex charge $\chi(0) = 1$, $\chi(v) = 0$ ($v \neq 0$). From the pure-integer Laplacian identity $2\langle f, d f - A_G f\rangle = \sum_{u,e} (f(u) - f((\mathrm{rot}(u,e))_1))^2$ (where self-loops vanish on both sides) applied to the zero-sum cut test vector $f_S(u) = N\cdot \mathbf{1}_S(u) - |S|$, we obtain:
+\begin{itemize}
+  \item \lid{rotGraphToMod3\us cutSize\us lower}: $d\,|S|\,(N - |S|) \le 2\,N\,\mathrm{cut}(S)$ for all $S \subseteq V$;
+  \item \lid{rotGraphToMod3\us boundaryExpander}: $(N/4,\; 3\,(d/32)\,N)$-boundary expansion whenever $8 \le N$, $4 \mid N$, $32 \mid d$;
+  \item \lid{rotGraphToMod3\us edgeCount\us lower} and \lid{\us upper}: $d(N - 1) \le 4\,m_E$ (summing singleton cuts via handshaking) and $2\,m_E \le N d$;
+  \item \lid{exists\us spanning\us tree\us of\us cut\us pos}: constructive Prim-style greedy growth of a spanning tree $T$ with \lid{SubgraphConnected} and exact chord count $m_c = m_E - (N - 1)$.
+\end{itemize}
+
+\section{Parameter Assembly and Pure-\texorpdfstring{$\N$}{N} Bernoulli Conversion}\label{sec:assembly}
+
+Instantiating~\eqref{eq:zero-gap} on $H_k = \lid{rvwMod3Graph k}$ ($N = N_k \ge 2^{40}$, $d = 2^{20} = 1{,}048{,}576$, $262{,}140\,N \le m_E \le 524{,}288\,N$, $m_c = m_E - (N - 1)$) with
+\[
+  K = \frac{N}{4},\qquad
+  B = 98{,}304\,N,\qquad
+  D = 49{,}150\,N,\qquad
+  D_M = 10\,N,\qquad
+  \delta = \Big\lfloor \frac{49{,}000}{3t} \Big\rfloor N,
+\]
+every $1 \le t \le 1000$ satisfies $\delta \ge 16\,N$, $2(D+1) \le B$, $D_M + 3t\delta \le 49{,}010\,N \le D$, $D_M + t\delta + 2d \le D$, and
+\[
+  \mathrm{gap} = (2 m_c - D_M) - \big(2 m_E - (\delta + 1)\big)
+  = \delta + 1 - 2(N - 1) - 10\,N \;\ge\; 4\,N.
+\]
+Notice why large constant degree is essential: the spanning-tree deficit $2(N - 1)$ is independent of $d$, whereas $B = \frac{3}{32} d N$ scales linearly in $d$; keeping $\mathrm{gap} > 0$ requires $\delta > 2(N - 1) + D_M$ together with $3 t \delta < D \le B/2 \le d N / 8$, hence $d > 48 t$ (explaining both why $3$-regular expanders fail and why $t = \omega(1)$ is blocked on constant-degree graphs).
+
+Since $2 m_c \le 2 m_E \le 1{,}048{,}576\,N < 1{,}048{,}580\,N$, we have $104{,}858\,(2 m_c - 10 N) \le 104{,}857\,(2 m_c)$, whence~\eqref{eq:zero-gap} yields
+\[
+  104{,}858^{4 N_k} \;\le\; |\pi|\cdot t \cdot 104{,}857^{4 N_k}
+\]
+(Lean theorem \lid{explicit\us constant\us width\us linear\us cnf\us bipolar\us depth3\us exponential\us all\us k}).
+Finally, by pure-$\N$ Bernoulli induction (\lid{bernoulli\us nat\us succ}: $(a + m + 1)a^m \le (a+1)^{m+1}$), setting $m = a - 1$ gives $2 a^a \le (a+1)^a$ (\lid{bernoulli\us pow2\us lower}), so $2^q a^E \le (a+1)^E$ whenever $a q \le E$ (\lid{pow2\us le\us ratio\us pow}). Taking $a = 104{,}857$, $E = 4 N_k$, and $q = \lfloor N_k / 26215 \rfloor$ (since $104{,}857 \le 4 \cdot 26{,}215 = 104{,}860$) yields $|\pi|\cdot t \ge 2^{\lfloor N_k / 26215 \rfloor}$. Specializing to $t = 1$ via \lid{dagResXor\us to\us semanticDagProof} establishes~\eqref{eq:res-xor-lb}, completing Theorem~\ref{thm:main}.
+
+\section{Lean 4.35.0 Architecture, Engineering Lessons, and Verification}\label{sec:lean}
+
+The complete formalization resides in a single zero-import file \lid{lean/ResXorRVWMod3Tseitin.lean} (9,811 lines, 456 proved theorems), verified under Lean~4.35.0 (toolchain \lid{leanprover/lean4:v4.35.0}) with strict warning enforcement (\lid{-DwarningAsError=true}). Two Lean~4 kernel-engineering patterns were critical to fast ($\sim 30$--$45\,\mathrm{s}$, load-dependent), zero-Mathlib compilation at concrete dimensions $2^{20}$ and $2^{40}$:
+\begin{enumerate}
+  \item \textbf{Named-theorem index casts for \lid{RotGraph} and \lid{L2NormBound}:} Replacing inline \lid{by decide} proofs of $2^{10}\cdot 2^{10} = 2^{20}$ and $2^{20}\cdot 2^{20} = 2^{40}$ inside \lid{rvwExpander} with separate named \lid{theorem} equalities (\lid{pow2\us 10\us mul}, \lid{pow2\us 20\us mul}) and explicit parameter transport (\lid{L2NormBound\us congr\us params}) prevents kernel \lid{whnf} from unfolding \lid{List.finRange (2\textasciicircum 20)} during definitional-equality checks.
+  \item \textbf{Separate named degree constant \lid{dExp}:} Keeping \lid{def dExp : Nat := 2\textasciicircum 20} as a separate named \lid{def} avoids Lean~4's literal-exponent warning threshold ($> 256$) in $3^{\lid{dExp}}$ while preserving exact definitional compatibility in proofs.
+\end{enumerate}
+
+Table~\ref{tab:audit} summarizes the flagship theorems and \lid{\#print axioms} checks run by \lid{lean/verify\us lean.sh} and \lid{scripts/verify\us artifact.py}. The Python audit script uses only the standard library, contains zero \lid{assert} statements (remaining immune to \lid{PYTHONOPTIMIZE=1}), and includes five static, algebraic, and parameter subprocess tamper negative controls plus a sixth live-kernel rejection test when invoked with a Lean binary.
+
+\begin{table}[htbp]
+\centering
+\caption{The 20 flagship theorems in \lid{ResXorRVWMod3Tseitin.lean} (Lean~4.35.0, \lid{-DwarningAsError=true}, exit code~$0$, zero warnings, zero forbidden tokens). Here $\mathcal{S} := \{\lid{propext}, \lid{Classical.choice}, \lid{Quot.sound}\}$.}
+\label{tab:audit}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.43\textwidth} >{\raggedright\arraybackslash}p{0.08\textwidth} @{}}
+\toprule
+Lean Declaration & Mathematical Content & Axioms \\
+\midrule
+\lid{L2NormBound\us square}, \lid{L2NormBound\us zigzag} & Pure-$\Z$ squaring \& RVW zig-zag norm bound & $\subseteq \mathcal{S}$ \\
+\lid{ld32Graph\us L2NormBound} & $\LD$ over $\F_{32}$, Parseval, $\lambda \le 1/4$ & $\subseteq \mathcal{S}$ \\
+\lid{rvwExpander\us L2NormBound} & Infinite family $G_k$ ($N_k=(2^{40})^{k+1}$), $\lambda \le 1/2$ & $\subseteq \mathcal{S}$ \\
+\lid{exists\us spanning\us tree\us of\us cut\us pos} & Constructive spanning tree ($m_c = m_E-(N-1)$) & $\subseteq \mathcal{S}$ \\
+\lid{common\us multiplier\us dag\us collapse} & Extension-free common-multiplier collapse & $\subseteq \mathcal{S}$ \\
+\lid{bipolar\us depth3\us bounded\us topfanin\us rank\us bound} & Deterministic rank bound for $\Bip{t}$ & $\subseteq \mathcal{S}$ \\
+\lid{mod3\us tseitin\us pc\us deriv\us vanishes} & Grigoriev--BGIP $\F_4$ pseudo-ideal vanishing & $\subseteq \mathcal{S}$ \\
+\lid{mod3\us tseitin\us chord\us linIndepMod} & Chord-basis linear independence mod $\PC_D$ & $\subseteq \mathcal{S}$ \\
+\lid{rvwMod3CNF\us unsat}, \lid{rvwMod3CNF\us const\us width} & UNSAT \& width $\le 2^{21}$ for all $k$ & $\subseteq \mathcal{S}$ \\
+\lid{rvwMod3CNF\us linear\us vars}, \lid{rvwMod3CNF\us linear\us size} & $262140 N_k \le m_E \le 524288 N_k$, linear size & $\subseteq \mathcal{S}$ \\
+\lid{exists\us dagResXor\us of\us unsat} & Semantic completeness of \lid{DagResXor} & $\subseteq \mathcal{S}$ \\
+\lid{rvwMod3LinCNF\us nonempty\us refutation} & Non-vacuity: \lid{Nonempty (DagResXor $\Phi_k^{\mathrm{lin}}$)} & $\subseteq \mathcal{S}$ \\
+\lid{rvwMod3CNF\us nonempty\us bipolar\us refutation} & Non-vacuity: $\Pi_3^\oplus(1)$ semantic proof DAG & $\subseteq \mathcal{S}$ \\
+\lid{explicit\us constant\us width\us linear\us cnf\us bipolar\us depth3\us exponential\us all\us k} & $104858^{4 N_k} \le |\pi|\cdot t\cdot 104857^{4 N_k}$ ($t\le 1000$) & $\subseteq \mathcal{S}$ \\
+\lid{explicit\us constant\us width\us linear\us cnf\us bipolar\us depth3\us base2\us exponential\us all\us k} & $|\pi|\cdot t \ge 2^{\lfloor N_k/26215 \rfloor}$ for $\Bip{t}$ ($t\le 1000$) & $\subseteq \mathcal{S}$ \\
+\lid{unconditional\us general\us dag\us res\us xor\us exponential\us lower\us bound\us all\us k} & $|\pi| \ge 2^{\lfloor N_k/26215 \rfloor}$ for all DAG $\ResXor$ & $\subseteq \mathcal{S}$ \\
+\lid{resXor\us and\us bipolar\us rvw\us mod3\us tseitin\us main} & Unified five-part Theorem~\ref{thm:main} & $\subseteq \mathcal{S}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\begin{thebibliography}{11}
+
+\bibitem{AGIPRT2026}
+Y.~Alekseev, S.~Gryaznov, D.~Itsykson, T.~Pitassi, R.~Robere, and I.~Tzameret,
+\emph{Hard instances for strong semantic proof systems: CNFs for depth-four PC and deep instances for $\mathrm{AC}^0[2]$-Frege},
+Electronic Colloquium on Computational Complexity (ECCC), TR26-316 (November 2026).
+
+\bibitem{AGHP1992}
+N.~Alon, O.~Goldreich, J.~H\aa stad, and R.~Peralta,
+\emph{Simple constructions of almost $k$-wise independent random variables},
+Random Structures \& Algorithms \textbf{3} (1992), no.~3, 289--304.
+
+\bibitem{AlonRoichman1994}
+N.~Alon and Y.~Roichman,
+\emph{Random Cayley graphs and expanders},
+Random Structures \& Algorithms \textbf{5} (1994), no.~2, 271--284.
+
+\bibitem{Braun2026}
+K.~Braun,
+\emph{An exponential lower bound for the bit pigeonhole principle in resolution over parities},
+arXiv preprint \lid{arXiv:2609.23015} (September 2026).
+
+\bibitem{BGIP2001}
+S.~Buss, D.~Grigoriev, R.~Impagliazzo, and T.~Pitassi,
+\emph{Linear gaps between degrees for the polynomial calculus modulo distinct primes},
+Journal of Computer and System Sciences \textbf{62} (2001), no.~2, 267--289.
+
+\bibitem{Conneryd2026}
+J.~Conneryd,
+\emph{Random $(\log n)$-CNF formulas are hard for depth-2 Frege with modular gates},
+arXiv preprint \lid{arXiv:2610.40397} (October 2026).
+
+\bibitem{Grigoriev1998}
+D.~Grigoriev,
+\emph{Tseitin's tautologies and lower bounds for Nullstellensatz proofs},
+in Proceedings of the 39th Annual IEEE Symposium on Foundations of Computer Science (FOCS 1998), pp.~648--652.
+
+\bibitem{ItsyksonSokolov2020}
+D.~Itsykson and D.~Sokolov,
+\emph{Resolution over linear equations modulo two},
+Annals of Pure and Applied Logic \textbf{171} (2020), no.~1, 102722.
+
+\bibitem{Pang2026}
+S.~Pang,
+\emph{A degree--size relation for resolution over polynomials},
+arXiv preprint \lid{arXiv:2610.00837} (October 2026).
+
+\bibitem{RazTzameret2008}
+R.~Raz and I.~Tzameret,
+\emph{Resolution over linear equations and multilinear proofs},
+Annals of Pure and Applied Logic \textbf{155} (2008), no.~3, 194--224.
+
+\bibitem{RVW2002}
+O.~Reingold, S.~Vadhan, and A.~Wigderson,
+\emph{Entropy waves, the zig-zag graph product, and new constant-degree expanders},
+Annals of Mathematics \textbf{155} (2002), no.~1, 157--187.
+
+\end{thebibliography}
+
+\end{document}
